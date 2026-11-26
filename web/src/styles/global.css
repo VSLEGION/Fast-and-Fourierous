@@ -13,6 +13,12 @@
   --accent-a: #ff7a1a;
   --accent-b: #7b5cff;
   --grid-weak: rgba(30, 30, 30, 0.06);
+  /* frosted-glass HUD panels */
+  --glass: rgba(255, 255, 255, 0);
+  --glass-border: rgba(255, 255, 255, 0.4);
+  --glass-ctl: rgba(255, 255, 255, 0.55);
+  --hud-mark: rgba(30, 30, 30, 0.42);
+  --glass-blur: 16px;
 }
 
 [data-theme="studio"] {
@@ -25,6 +31,12 @@
   --accent-a: #ff7a1a;
   --accent-b: #7b5cff;
   --grid-weak: rgba(255, 255, 255, 0.05);
+  /* frosted-glass HUD panels (matches the dark reference) */
+  --glass: rgba(18, 16, 24, 0);
+  --glass-border: rgba(255, 255, 255, 0.18);
+  --glass-ctl: rgba(255, 255, 255, 0.07);
+  --hud-mark: rgba(255, 255, 255, 0.5);
+  --glass-blur: 18px;
 }
 
 /* model colors (colorblind-checked; also distinguished by labels + dash) */
@@ -63,6 +75,29 @@ body {
   overflow: hidden;
 }
 
+/* Animated background layer (bg_animation.html), dimmed for legibility.
+   #root sits above it; the panels' backdrop-filter blurs it (glassmorphism). */
+#bg-animation {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.6;
+}
+#root {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+}
+
+/* Paper theme: invert the (dark) background animation into a light backdrop */
+[data-theme="paper"] #bg-animation {
+  filter: invert(1);
+}
+
 h1,
 h2,
 h3 {
@@ -86,14 +121,39 @@ h3 {
   font-variant-numeric: tabular-nums;
 }
 
+/* Clean glass panel: translucent 10% fill + backdrop blur, a hairline rim and
+   a soft float shadow so it still reads over the animated background */
 .panel {
-  background: var(--surface);
-  border: 1px solid var(--hairline);
-  border-radius: var(--radius);
+  position: relative;
+  border-radius: 16px;
+  background: var(--glass);
+  border: 1px solid var(--glass-border);
+  /* 3D bezel: reflective top edge + shaded bottom edge give depth; a mild
+     chromatic aberration on the left/right glass edges; soft float shadow */
+  box-shadow:
+    inset 0 2px 1px -1px rgba(255, 255, 255, 0.45),
+    inset 0 -2px 1px -1px rgba(0, 0, 0, 0.45),
+    inset 1.5px 0 0 rgba(255, 70, 70, 0.14),
+    inset -1.5px 0 0 rgba(60, 170, 255, 0.14),
+    0 8px 26px -14px rgba(0, 0, 0, 0.4);
 }
 
+/* inner cards: a lighter glass so hierarchy still reads */
 .panel-warm {
-  background: var(--panel);
+  background: var(--glass-ctl);
+}
+
+/* graphing panels (the main stage) get a slight backdrop blur for legibility */
+.stage .panel {
+  backdrop-filter: blur(5px) saturate(120%);
+  -webkit-backdrop-filter: blur(5px) saturate(120%);
+}
+
+/* graceful fallback where backdrop-filter is unsupported */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .panel {
+    background: var(--surface);
+  }
 }
 
 .pill {
@@ -108,7 +168,9 @@ h3 {
   letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--muted);
-  background: var(--surface);
+  background: var(--glass-ctl);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 
 .accent-text {
@@ -121,11 +183,13 @@ h3 {
 button {
   font-family: var(--font-ui);
   color: var(--ink);
-  background: var(--surface);
-  border: 1px solid var(--hairline);
+  background: var(--glass-ctl);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-pill);
   padding: 6px 14px;
   cursor: pointer;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   transition: border-color 150ms ease-out, background 150ms ease-out;
 }
 button:hover {

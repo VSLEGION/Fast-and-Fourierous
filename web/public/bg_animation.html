@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ASCII Burgers Shock</title>
+  <style>
+    :root {
+      --bg: #000000;          /* black backdrop */
+      --ink: #ffffff;         /* white text */
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: var(--bg); overflow: hidden; }
+    body { font-family: ui-sans-serif, system-ui, "Segoe UI", Arial, sans-serif; }
+
+    /* The animation lives here */
+    #field { position: fixed; inset: 0; display: block; width: 100vw; height: 100vh; }
+
+    /* ---- Foreground UI (your portfolio chrome) ---- */
+    .stage {
+      position: fixed; inset: 0; pointer-events: none;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 2.2rem;
+    }
+
+    /* .stage is the (currently empty) overlay mount point — drop the AE animation
+       here later. It sits above the canvas and ignores pointer events. */
+  </style>
+</head>
+<body>
+  <canvas id="field"></canvas>
+
+  <!-- Overlay mount point for a future After Effects animation. -->
+  <div class="stage"></div>
+
+<script>
+"use strict";
+
+/* =======================================================================
+   ASCII BURGERS SHOCKWAVE  (CFD-style collision + endless wave morph)
+   -----------------------------------------------------------------------
+   The glyphs are sampled through a WARPED coordinate map, so the characters
+   themselves distort (same mechanism as the original flow field).
+
+   Life of the animation (runs ONCE from page load, then never resets):
+
+     1. COLLIDE — a soft grey gradient front flows down from the top edge and
+                  another flows up from the bottom edge.  They slam into each
+                  other at the centreline, flash on impact and recoil slightly
+                  (a damped bounce), like two streams meeting in a shock tube.
+     2. SHOCK   — the merged interface settles into a single clean sine wave.
+     3. MORPH   — more wave components ramp in, each with its own drifting
+                  frequency/phase, so the shock front keeps warping into new,
+                  never-repeating wave patterns forever (incommensurate).
+
+   Everything is driven by ABSOLUTE elapsed time (no looping phase), so it is
+   infinite and only restarts on a page refresh.  Soft feathered gradients,
+   monochrome, peaking at ~50% grey (not full white).  No mouse interaction.
+   ======================================================================= */
+const CONFIG = {
+  fontSize:    16,      // glyph size in px (drives grid density)
+  lineHeight:  1.25,    // cell height = fontSize * lineHeight
+  maxDPR:      1.5,     // cap device-pixel-ratio (lower = fewer pixels = faster)
+
+  meetY:       0.50,    // centreline where the two fronts collide
+
+  // ---- Collision timing (one-shot) ----
+  formDelay:   0.5,     // seconds before the fronts start flowing in
+  formTime:    3.6,     // seconds for the fronts to travel to the centre
+  bounceAmp:   0.085,   // overshoot/recoil amplitude of the slap
+  bounceFreq:  7.0,     // recoil oscillation frequency (rad/sec)
+  bounceDecay: 0.85,    // how fast the recoil settles (sec)
+  flashGain:   0.22,    // extra brightness pulse at the moment of impact
+  flashDecay:  0.55,    // how fast the impact flash fades (sec)
+
+  // ---- Endless wave morph ----
+  waveAmp:     0.26,    // peak vertical swing of the shock front
+  waveDelayAfter: 0.6,  // seconds after impact before the wave starts growing
+  waveRampIn:  4.0,     // seconds for the wave to ease in (0 -> full) — no snap
+  comp: [               // wave components: [periods, driftRad/s, phase, startSec, rampSec, weight]
+    [1.0,  0.55, 0.0,  4.0, 3.0, 0.60],   // first: the clean sine the shock "hits"
+    [2.0, -0.80, 1.3,  9.0, 4.0, 0.42],   // then harmonics ramp in and morph it
+    [3.3,  1.15, 4.2, 15.0, 5.0, 0.28],
+    [0.5,  0.33, 2.1, 21.0, 6.0, 0.48],   // a slow long swell
+    [4.7, -1.45, 5.0, 28.0, 7.0, 0.18],
+  ],
+  modRates: [0.13, 0.19, 0.09, 0.23],     // slow amplitude-modulation rates (Hz-ish)
+
+  // ---- Character warp (text bends onto / piles into the shock) ----
+  warp:        0.17,    // how strongly glyphs are pulled onto the front
+
+  // ---- Feathered brightness field (black & white, ~50% grey peak) ----
+  base:        0.06,    // dim grey floor (text field is always faintly present)
+  shockGain:   0.24,    // per-front gain; the merged shock (2 fronts) peaks ~2*this
+  feather:     0.075,   // gaussian half-width of each soft front (the gradient)
+  grainAmt:    0.045,   // faint brightness grain so it reads as a medium
+  grainScale:  2.4,     // spatial frequency of the grain
+  grainTime:   0.05,    // grain morph speed
+
+  // ---- Ongoing text drift (keeps the medium alive) ----
+  scrollX:     0.55,    // horizontal text drift (source chars / sec)
+  scrollY:     0.26,    // vertical text drift (source lines / sec)
+
+  levels:      44,      // grayscale quantization buckets
+
+  // Monochrome ramp [r,g,b]: black -> white (we only ride it up to ~50%).
+  palette: [
+    [0,0,0],
+    [58,60,66],
+    [126,129,136],
+    [196,199,206],
+    [248,250,255],
+  ],
+};
+
+/* Source text the glyphs are sampled from — Burgers first, then the rest of
+   the physics "scrolling code" identity. */
+const SOURCE = `
+BG00_Shockwave_Burgers_Inviscid = "du/dt + u * du/dx = 0"
+BG01_Shockwave_Burgers_Viscous = "du/dt + u * du/dx = nu * d^2(u)/dx^2"
+BG02_Shockwave_Burgers_Rankine_Hugoniot_Speed = "s = (u_L + u_R) / 2"
+BG03_Shockwave_Burgers_Cole_Hopf_Transform = "u = -2 * nu * d/dx( ln(phi) )"
+BG04_Shockwave_Burgers_Characteristics = "x = x0 + u0(x0) * t"
+BG05_Shockwave_Burgers_Breaking_Time = "t_break = -1 / min( du0/dx )"
+BG06_Shockwave_Burgers_Steady_Front = "u = -A * tanh( A * x / (2 * nu) )"
+BG07_Shockwave_Burgers_Entropy_Condition = "u_L > s > u_R"
+KR01_Genesis_Navier_Stokes_Incompressible_Continuity = "div(u) = 0"
+VS67_Sauron_Navier_Stokes_Incompressible_Momentum = "rho * (du/dt + u * grad(u)) = -grad(p) + mu * del^2(u) + f"
+IO99_Gatekeeper_Navier_Stokes_Compressible_Continuity = "d(rho)/dt + div(rho * u) = 0"
+GX10_Iris_Navier_Stokes_Viscous_Stress_Tensor = "tau = 2 * mu * E + lambda * div(u) * I"
+SC55_Cerberus_Navier_Stokes_Vorticity_Transport = "d(omega)/dt + (u * grad)*omega = (omega * grad)*u + nu * del^2(omega)"
+WB09_Valkyrie_Isentropic_Flow_Area_Mach_Relation = "A / A_star = (1 / M) * ((2 / (gamma + 1)) * (1 + (gamma - 1) / 2 * M^2))^((gamma + 1) / (2 * (gamma - 1)))"
+EV77_Horizon_Isentropic_Flow_Speed_of_Sound = "a = sqrt(gamma * R * T)"
+VM82_Mnemosyne_Isentropic_Flow_Stagnation_Pressure_Ratio = "P0 / P = (1 + (gamma - 1) / 2 * M^2)^(gamma / (gamma - 1))"
+TX09_Chroma_Thermodynamics_First_Law = "dU = dQ - dW"
+ID07_Ghost_Thermodynamics_Fundamental_Relation = "dU = T * dS - P * dV"
+PS12_Dynamo_Thermodynamics_Ideal_Gas_Law = "P * V = n * R * T"
+DF05_Phalanx_Discretization_Central_Difference_Second_Derivative = "d^2(phi)/dx^2 = (phi_i_plus_1 - 2 * phi_i + phi_i_minus_1) / delta_x^2"
+SH42_Aegis_Discretization_First_Order_Upwind = "v * d(phi)/dx = v * (phi_i - phi_i_minus_1) / delta_x"
+SY99_Overlord_Discretization_Runge_Kutta_Fourth_Order = "u_n_plus_1 = u_n + (delta_t / 6) * (k1 + 2*k2 + 2*k3 + k4)"
+XF51_Roswell_Discretization_Forward_Euler = "u_n_plus_1 = u_n + delta_t * f(t_n, u_n)"
+LU01_Lumens_Discretization_Crank_Nicolson = "(u_n_plus_1 - u_n) / delta_t = 0.5 * (F(u_n_plus_1) + F(u_n))"
+`;
+const LINES = SOURCE.trim().split("\n").map(s => s.trim() + "  ");
+
+/* ---- Fast integer-lattice value noise (faint brightness grain) ---- */
+function vhash(ix, iy, iz) {
+  let n = (ix | 0) * 374761393 + (iy | 0) * 668265263 + (iz | 0) * 1274126177;
+  n = (n ^ (n >>> 13)) >>> 0;
+  n = (n * 1274126177) >>> 0;
+  return (n & 0xffffff) / 0x1000000;          // [0,1)
+}
+const smooth = t => t * t * (3 - 2 * t);        // smoothstep
+const sstep = t => (t <= 0 ? 0 : t >= 1 ? 1 : smooth(t));   // clamped smoothstep
+function valueNoise(x, y, z) {
+  const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
+  const xf = smooth(x - xi), yf = smooth(y - yi), zf = smooth(z - zi);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const c000 = vhash(xi,   yi,   zi),   c100 = vhash(xi+1, yi,   zi);
+  const c010 = vhash(xi,   yi+1, zi),   c110 = vhash(xi+1, yi+1, zi);
+  const c001 = vhash(xi,   yi,   zi+1), c101 = vhash(xi+1, yi,   zi+1);
+  const c011 = vhash(xi,   yi+1, zi+1), c111 = vhash(xi+1, yi+1, zi+1);
+  return lerp(
+    lerp(lerp(c000, c100, xf), lerp(c010, c110, xf), yf),
+    lerp(lerp(c001, c101, xf), lerp(c011, c111, xf), yf),
+    zf
+  );
+}
+
+/* =======================================================================
+   Renderer
+   ======================================================================= */
+const canvas = document.getElementById("field");
+const ctx = canvas.getContext("2d", { alpha: false });
+
+let W = 0, H = 0, dpr = 1;
+let cellW = 0, cellH = 0, cols = 0, rows = 0;
+
+// Precompute grayscale palette LUT (brightness level -> "rgb(...)" string).
+const LUT = new Array(CONFIG.levels + 1);
+function buildLUT() {
+  const stops = CONFIG.palette, segs = stops.length - 1;
+  for (let i = 0; i <= CONFIG.levels; i++) {
+    const t = i / CONFIG.levels;            // 0..1
+    const s = Math.min(segs - 1, Math.floor(t * segs));
+    const lt = t * segs - s;
+    const a = stops[s], b = stops[s + 1];
+    const r = Math.round(a[0] + (b[0] - a[0]) * lt);
+    const g = Math.round(a[1] + (b[1] - a[1]) * lt);
+    const bl = Math.round(a[2] + (b[2] - a[2]) * lt);
+    LUT[i] = `rgb(${r},${g},${bl})`;
+  }
+}
+buildLUT();
+
+// ---- Source text as char codes (no per-cell string allocation) ----
+const LINE_CODES = LINES.map(l => {
+  const a = new Uint16Array(l.length);
+  for (let i = 0; i < l.length; i++) a[i] = l.charCodeAt(i);
+  return a;
+});
+function getCodeAt(tx, ty) {
+  const n = LINE_CODES.length;
+  const arr = LINE_CODES[((ty % n) + n) % n];
+  const m = arr.length;
+  return arr[((tx % m) + m) % m];
+}
+
+// ---- Glyph atlas: each glyph rasterised ONCE per brightness level, then
+//      blitted with drawImage (far cheaper than fillText per cell). ----
+const charCol = new Int16Array(128).fill(-1);   // ASCII code -> atlas column
+const atlasChars = [];
+for (const arr of LINE_CODES) for (const code of arr) {
+  if (code !== 32 && code < 128 && charCol[code] === -1) { charCol[code] = atlasChars.length; atlasChars.push(code); }
+}
+let atlasBase, tileWd, tileHd;
+function buildAtlas() {
+  tileWd = Math.max(1, Math.ceil(cellW * dpr));
+  tileHd = Math.max(1, Math.ceil(cellH * dpr));
+  const fontDev = `${CONFIG.fontSize * dpr}px ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace`;
+  atlasBase = document.createElement("canvas");
+  atlasBase.width = atlasChars.length * tileWd;
+  atlasBase.height = (CONFIG.levels + 1) * tileHd;
+  const a = atlasBase.getContext("2d");
+  a.textBaseline = "top"; a.font = fontDev;
+  for (let lvl = 0; lvl <= CONFIG.levels; lvl++) {
+    a.fillStyle = LUT[lvl];
+    for (let i = 0; i < atlasChars.length; i++) a.fillText(String.fromCharCode(atlasChars[i]), i * tileWd, lvl * tileHd);
+  }
+}
+
+function resize() {
+  dpr = Math.min(window.devicePixelRatio || 1, CONFIG.maxDPR);   // cap DPR for perf
+  W = window.innerWidth; H = window.innerHeight;
+  canvas.width = Math.round(W * dpr);
+  canvas.height = Math.round(H * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.font = `${CONFIG.fontSize}px ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace`;
+  ctx.textBaseline = "top";
+  cellW = ctx.measureText("M").width || CONFIG.fontSize * 0.6;
+  cellH = CONFIG.fontSize * CONFIG.lineHeight;
+  cols = Math.ceil(W / cellW) + 1;
+  rows = Math.ceil(H / cellH) + 1;
+  buildAtlas();
+}
+window.addEventListener("resize", resize);
+resize();
+
+// Per-column shock-front y (recomputed each frame; indexed by column).
+let frontY = new Float32Array(1);
+
+let pending = true;
+let startT = performance.now();
+
+function frame(now) {
+  pending = false;
+  const tSec = (now - startT) * 0.001;             // absolute elapsed (never resets)
+
+  const meetY = CONFIG.meetY;
+  const collisionT = CONFIG.formDelay + CONFIG.formTime;
+
+  // ---- Fronts flow in from top & bottom and collide at the centre ----
+  const formAmt = sstep((tSec - CONFIG.formDelay) / CONFIG.formTime);   // 0..1 once
+  // Damped recoil ("slap") that kicks in at impact and settles.
+  let bounce = 0, flash = 0;
+  if (tSec > collisionT) {
+    const dt = tSec - collisionT;
+    const env = Math.exp(-dt / CONFIG.bounceDecay);
+    bounce = CONFIG.bounceAmp * env * Math.sin(dt * CONFIG.bounceFreq);
+    flash  = CONFIG.flashGain * Math.exp(-(dt * dt) / (CONFIG.flashDecay * CONFIG.flashDecay));
+  }
+  const yTopBase = meetY * formAmt + bounce;            // top front: 0 -> meetY (+recoil)
+  const yBotBase = 1 + (meetY - 1) * formAmt - bounce;  // bottom front: 1 -> meetY (-recoil)
+
+  // ---- Endless, non-repeating wave warp of the merged shock front ----
+  const comp = CONFIG.comp, waveAmp = CONFIG.waveAmp, mr = CONFIG.modRates;
+  const TWO_PI = 6.28318530718;
+  // Global amplitude envelope: eases the whole wave in AFTER the impact settles,
+  // so the flat merged shock seamlessly grows into a wave (no sudden snap). The
+  // per-component ramps below only morph the SHAPE, never the overall amplitude.
+  const globalWave = sstep((tSec - (collisionT + CONFIG.waveDelayAfter)) / CONFIG.waveRampIn);
+
+  // Hoist hot locals.
+  const base = CONFIG.base, shockGain = CONFIG.shockGain, warp = CONFIG.warp;
+  const grainAmt = CONFIG.grainAmt, gScale = CONFIG.grainScale;
+  const inv2f = 1 / (2 * CONFIG.feather * CONFIG.feather);
+  const levels = CONFIG.levels, cw = cellW, chh = cellH;
+  const rinv = 1 / (rows || 1), cinv = 1 / (cols || 1);
+  const tGrain = now * 0.001 * CONFIG.grainTime;
+  const scrY = tSec * CONFIG.scrollY, scrX = tSec * CONFIG.scrollX;
+
+  if (frontY.length < cols) frontY = new Float32Array(cols);
+
+  ctx.fillStyle = "#000000";
+  ctx.fillRect(0, 0, W, H);
+
+  for (let gx = 0; gx < cols; gx++) {
+    const fx = gx * cinv;
+
+    // Superpose the drifting wave components (normalised so amplitude stays ~1).
+    let s = 0, norm = 1e-4;
+    for (let k = 0; k < comp.length; k++) {
+      const c = comp[k];
+      let e = sstep((tSec - c[3]) / c[4]) * c[5];         // ramp-in weight
+      if (k > 0) e *= (0.6 + 0.4 * Math.sin(mr[(k - 1) % mr.length] * tSec + k)); // slow mod
+      s += e * Math.sin(TWO_PI * c[0] * fx + c[1] * tSec + c[2]);
+      norm += e;
+    }
+    let ys = meetY + waveAmp * globalWave * (s / norm);
+    if (ys < 0.1) ys = 0.1; else if (ys > 0.9) ys = 0.9;
+    frontY[gx] = ys;
+
+    // Front positions for this column: the wave only displaces the MERGED shock,
+    // so scale the wave offset by how merged we are (formAmt).
+    const woff = (ys - meetY) * formAmt;
+    const yTop = yTopBase + woff;
+    const yBot = yBotBase + woff;
+
+    const tx = (fx * cols + scrX) | 0;
+    const nX = fx * gScale * 2.2;
+
+    for (let gy = 0; gy < rows; gy++) {
+      const fy = gy * rinv;
+
+      // --- Two soft grey gradient fronts (sum -> brighter where they overlap) ---
+      const dT = fy - yTop, dB = fy - yBot;
+      const gT = Math.exp(-(dT * dT) * inv2f);
+      const gB = Math.exp(-(dB * dB) * inv2f);
+      const shock = gT + gB;                              // merged -> ~2 at the line
+      const targetY = gT >= gB ? yTop : yBot;
+      const pull = shock > 1 ? 1 : shock;
+
+      // --- Character warp: pull glyphs onto the shock front ---
+      const warpedFy = fy - warp * pull * (fy - targetY);
+
+      // Sample the source text through the warped coordinate (+ drift).
+      const ty = (warpedFy * rows + scrY) | 0;
+      const code = getCodeAt(tx, ty);
+      if (code === 32) continue;                          // space -> leave black
+
+      // --- Brightness (B&W, ~50% grey peak): floor + soft fronts + impact flash ---
+      const grain = (valueNoise(nX, warpedFy * gScale, tGrain) - 0.5) * grainAmt;
+      let b = base + shockGain * (shock + flash * shock) + grain;
+
+      let lvl = (b * levels) | 0;
+      if (lvl < 0) lvl = 0; else if (lvl > levels) lvl = levels;
+
+      ctx.drawImage(atlasBase, charCol[code] * tileWd, lvl * tileHd, tileWd, tileHd, gx * cw, gy * chh, cw, chh);
+    }
+  }
+
+  if (!document.hidden) { pending = true; requestAnimationFrame(frame); }
+}
+requestAnimationFrame(frame);
+
+// Pause the loop while the tab is hidden; resume (once) when it returns.
+// NOTE: startT is NOT reset here, so the animation keeps its place — it only
+// restarts from the collision on a full page refresh.
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && !pending) { pending = true; requestAnimationFrame(frame); }
+});
+</script>
+</body>
+</html>

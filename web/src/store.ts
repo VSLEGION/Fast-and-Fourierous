@@ -58,6 +58,7 @@ interface Store {
   tIndex: number;
   playing: boolean;
   presenter: boolean;
+  admiring: boolean;
   storyStep: number;
   training: Training | null;
 
@@ -77,6 +78,7 @@ interface Store {
   setTIndex: (i: number) => void;
   togglePlay: () => void;
   setPresenter: (b: boolean) => void;
+  toggleAdmire: () => void;
   setStory: (s: number) => void;
 }
 
@@ -168,11 +170,12 @@ export const useStore = create<Store>((set, get) => {
     truth: null,
     metrics: {},
     ood: null,
-    theme: "paper",
+    theme: "studio",
     activeModels: { truth: true, fno: true, pino: true, pinn: true },
     tIndex: 100,
     playing: false,
     presenter: false,
+    admiring: false,
     storyStep: 0,
     training: null,
 
@@ -289,6 +292,7 @@ export const useStore = create<Store>((set, get) => {
     setTIndex: (i) => set({ tIndex: i }),
     togglePlay: () => set({ playing: !get().playing }),
     setPresenter: (b) => set({ presenter: b }),
+    toggleAdmire: () => set({ admiring: !get().admiring }),
     setStory: (s) => set({ storyStep: s }),
   };
 });

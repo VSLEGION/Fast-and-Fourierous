@@ -16,6 +16,7 @@ export function TopBar() {
   const toggleModel = useStore((s) => s.toggleModel);
   const toggleTheme = useStore((s) => s.toggleTheme);
   const setPresenter = useStore((s) => s.setPresenter);
+  const toggleAdmire = useStore((s) => s.toggleAdmire);
 
   return (
     <header style={{ display: "flex", alignItems: "center", gap: 18, padding: "10px 18px", borderBottom: "1px solid var(--hairline)" }}>
@@ -42,6 +43,7 @@ export function TopBar() {
           </button>
         ))}
       </div>
+      <button onClick={toggleAdmire} style={{ fontSize: 11 }}>Admire the background</button>
       <button onClick={toggleTheme} style={{ fontSize: 11 }}>{theme === "paper" ? "◐ Studio" : "◑ Paper"}</button>
       <button onClick={() => setPresenter(true)} style={{ fontSize: 11 }}>Present ▸</button>
       <span className="pill" style={{ color: connected ? "var(--c-pino)" : "var(--accent-a)" }}>
