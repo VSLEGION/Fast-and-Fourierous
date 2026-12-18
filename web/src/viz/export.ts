@@ -31,7 +31,7 @@ export function exportFieldsPNG(sourceLabel: string): void {
   const muted = cssVar("--muted", "#6B6B66");
 
   g.fillStyle = ink;
-  g.font = "600 20px 'Inter Tight', sans-serif";
+  g.font = "700 20px 'Space Grotesk', 'Inter', sans-serif";
   g.fillText("SHOCK LAB · space–time fields  u(x, t)", pad, 30);
   g.fillStyle = muted;
   g.font = "500 11px 'JetBrains Mono', monospace";

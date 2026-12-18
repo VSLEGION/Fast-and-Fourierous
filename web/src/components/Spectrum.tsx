@@ -3,7 +3,7 @@ import { useMemo } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { MODEL_COLORS } from "../api/types";
 import type { DecodedField } from "../api/types";
-import { useStore } from "../store";
+import { resolveModels, useStore } from "../store";
 
 const W = 300;
 const H = 220;
@@ -28,10 +28,12 @@ function spectrum(data: Float32Array, nx: number, i: number): Float32Array {
 }
 
 export function Spectrum() {
-  const { truth, predictions, nt, tIndex } = useStore(
+  const { truth, predictions, compareMode, compareSel, nt, tIndex } = useStore(
     useShallow((s) => ({
       truth: s.truth,
       predictions: s.predictions,
+      compareMode: s.compareMode,
+      compareSel: s.compareSel,
       nt: s.nt,
       tIndex: s.tIndex,
     })),
@@ -41,10 +43,12 @@ export function Spectrum() {
   const specs = useMemo(() => {
     const out: { m: string; mag: Float32Array }[] = [];
     if (truth) out.push({ m: "truth", mag: spectrum(truth.field.data, truth.field.nx, Math.min(i, truth.field.nt - 1)) });
-    const fno = predictions.fno as { field: DecodedField } | undefined;
-    if (fno) out.push({ m: "fno", mag: spectrum(fno.field.data, fno.field.nx, Math.min(i, fno.field.nt - 1)) });
+    for (const m of resolveModels(compareMode, compareSel)) {
+      const p = predictions[m] as { field: DecodedField } | undefined;
+      if (p) out.push({ m, mag: spectrum(p.field.data, p.field.nx, Math.min(i, p.field.nt - 1)) });
+    }
     return out;
-  }, [truth, predictions.fno, i]);
+  }, [truth, predictions, compareMode, compareSel, i]);
 
   if (!truth) return <div className="panel" style={{ padding: 12 }}><span className="microlabel">05 — Spectrum</span></div>;
 

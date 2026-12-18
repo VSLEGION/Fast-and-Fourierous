@@ -10,6 +10,7 @@ import { ResolutionSweep } from "./components/ResolutionSweep";
 import { SnapshotPlot } from "./components/SnapshotPlot";
 import { Spectrum } from "./components/Spectrum";
 import { TopBar } from "./components/TopBar";
+import { ViewBar } from "./components/ViewBar";
 import { useStore } from "./store";
 import { exportFieldsPNG } from "./viz/export";
 
@@ -21,6 +22,7 @@ export function App() {
   const presenter = useStore((s) => s.presenter);
   const admiring = useStore((s) => s.admiring);
   const toggleAdmire = useStore((s) => s.toggleAdmire);
+  const view = useStore((s) => s.view);
 
   useEffect(() => {
     init();
@@ -82,27 +84,37 @@ export function App() {
         <div style={{ display: "grid", gridTemplateColumns: presenter ? "1fr" : "320px 1fr", gap: 12, padding: 12, flex: 1, overflow: "hidden" }}>
           {!presenter && <ICLab />}
           <div className="stage" style={{ overflowY: "auto", display: "flex", flexDirection: "column", gap: 12, paddingRight: 4, paddingBottom: presenter ? 80 : 4 }}>
+            {!presenter && <ViewBar />}
             {training && <LiveTraining />}
-            <FieldPanel />
-            <ErrorPanel />
-            <SnapshotPlot />
-            {!presenter && (
+
+            {view === "solution" && (
+              <>
+                <FieldPanel />
+                <SnapshotPlot />
+              </>
+            )}
+            {view === "accuracy" && (
+              <>
+                <ErrorPanel />
+                <MetricsCards group="accuracy" />
+              </>
+            )}
+            {view === "physics" && (
               <>
                 <div style={two}>
                   <Spectrum />
-                  <MetricsCards />
+                  <MetricsCards group="physics" />
                 </div>
+              </>
+            )}
+            {view === "speed" && (
+              <>
                 <div style={two}>
                   <ResolutionSweep />
                   <CostChart />
                 </div>
+                <MetricsCards group="speed" />
               </>
-            )}
-            {presenter && (
-              <div style={two}>
-                <Spectrum />
-                <MetricsCards />
-              </div>
             )}
           </div>
         </div>

@@ -1,22 +1,23 @@
 import { useShallow } from "zustand/react/shallow";
 import { MODEL_COLORS, MODEL_LABELS } from "../api/types";
 import { errorField, maxVal } from "../fieldutils";
-import { useStore } from "../store";
+import { resolveModels, useStore } from "../store";
 import { Colorbar } from "./Colorbar";
 import { HeatmapCanvas } from "./HeatmapCanvas";
 
 export function ErrorPanel() {
-  const { truth, predictions, activeModels } = useStore(
+  const { truth, predictions, compareMode, compareSel } = useStore(
     useShallow((s) => ({
       truth: s.truth,
       predictions: s.predictions,
-      activeModels: s.activeModels,
+      compareMode: s.compareMode,
+      compareSel: s.compareSel,
     })),
   );
   if (!truth) return null;
 
-  const errs = ["fno", "pino", "pinn"]
-    .filter((m) => activeModels[m] && predictions[m])
+  const errs = resolveModels(compareMode, compareSel)
+    .filter((m) => predictions[m])
     .map((m) => ({ m, field: errorField(predictions[m].field, truth.field) }));
   const vmax = Math.max(1e-3, ...errs.map((e) => maxVal(e.field)));
   const vmin = vmax * 1e-3;

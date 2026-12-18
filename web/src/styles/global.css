@@ -50,7 +50,8 @@
   --radius: 12px;
   --radius-pill: 999px;
   --space: 8px;
-  --font-ui: "Inter Tight", system-ui, sans-serif;
+  --font-ui: "Inter", system-ui, sans-serif;
+  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
@@ -109,7 +110,7 @@ h3 {
 /* monospace uppercase micro-labels: `01 — INITIAL CONDITION`, `REL L2` */
 .microlabel {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 500;
   letter-spacing: 0.02em;
   text-transform: uppercase;

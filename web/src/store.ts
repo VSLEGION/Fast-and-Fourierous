@@ -15,6 +15,20 @@ import { buildU0 } from "./ic";
 export const NU_DEFAULT = 0.01 / Math.PI;
 const ALL_MODELS = ["fno", "pino", "pinn"];
 
+export type ViewId = "solution" | "accuracy" | "physics" | "speed";
+export type CompareMode = "all" | "pair" | "single";
+
+/** Which models the panels should show for a comparison mode (excludes truth). */
+export function resolveModels(mode: CompareMode, sel: string[]): string[] {
+  if (mode === "all") return ALL_MODELS;
+  if (mode === "pair") return sel.slice(0, 2);
+  return sel.slice(0, 1);
+}
+
+// Static (backend-free) build: load precomputed JSON from /data instead of the WS.
+const STATIC = import.meta.env.VITE_STATIC === "1";
+const asset = (p: string) => `${import.meta.env.BASE_URL}${p}`;
+
 interface Pred {
   field: DecodedField;
   ms: number;
@@ -54,7 +68,10 @@ interface Store {
   ood: { level: OodLevel; reasons: string[] } | null;
 
   theme: "paper" | "studio";
-  activeModels: Record<string, boolean>;
+  isStatic: boolean;
+  view: ViewId;
+  compareMode: CompareMode;
+  compareSel: string[];
   tIndex: number;
   playing: boolean;
   presenter: boolean;
@@ -74,7 +91,9 @@ interface Store {
   refine: () => void;
   cancel: () => void;
   toggleTheme: () => void;
-  toggleModel: (m: string) => void;
+  setView: (v: ViewId) => void;
+  setCompareMode: (m: CompareMode) => void;
+  pickCompare: (m: string) => void;
   setTIndex: (i: number) => void;
   togglePlay: () => void;
   setPresenter: (b: boolean) => void;
@@ -83,6 +102,7 @@ interface Store {
 }
 
 let socket: WSClient | null = null;
+let engineWorker: Worker | null = null;
 let simTimer: number | undefined;
 
 export const useStore = create<Store>((set, get) => {
@@ -171,7 +191,10 @@ export const useStore = create<Store>((set, get) => {
     metrics: {},
     ood: null,
     theme: "studio",
-    activeModels: { truth: true, fno: true, pino: true, pinn: true },
+    isStatic: STATIC,
+    view: "solution",
+    compareMode: "all",
+    compareSel: ["fno", "pino"],
     tIndex: 100,
     playing: false,
     presenter: false,
@@ -181,6 +204,31 @@ export const useStore = create<Store>((set, get) => {
 
     init: () => {
       document.documentElement.dataset.theme = get().theme;
+      if (STATIC) {
+        // backend-free build: load preset defs + model metadata, then spin up the
+        // in-browser compute worker (FNO/PINO/truth/metrics all run client-side)
+        fetch(asset("data/presets.json"))
+          .then((r) => r.json())
+          .then((d) => set({ presets: d.presets }))
+          .catch(() => {});
+        fetch(asset("data/models.json"))
+          .then((r) => r.json())
+          .then((d) => set({ models: d }))
+          .catch(() => {});
+        engineWorker = new Worker(new URL("./engine/worker.ts", import.meta.url), { type: "module" });
+        engineWorker.onmessage = (e) => {
+          if (e.data?.type === "ready") {
+            set({ connected: true });
+            get().simulate();
+            return;
+          }
+          onMsg(e.data as ServerMsg);
+        };
+        // absolute base: relative fetches inside a worker resolve against the worker
+        // script URL, not the page, so pass a fully-resolved base
+        engineWorker.postMessage({ type: "init", base: new URL(import.meta.env.BASE_URL, location.href).href });
+        return;
+      }
       fetch("/api/presets")
         .then((r) => r.json())
         .then((d) => set({ presets: d.presets }))
@@ -239,6 +287,17 @@ export const useStore = create<Store>((set, get) => {
       scheduleSim();
     },
     loadHeldout: async (index) => {
+      if (STATIC) {
+        try {
+          const d = await fetch(asset("data/heldout.json")).then((r) => r.json());
+          const field = decodeField(d.truth.field);
+          set({ u0: field.data.subarray(0, field.nx) }); // IC = first time row
+        } catch {
+          /* ignore; worker derives u0 from the baked held-out field anyway */
+        }
+        get().simulate();
+        return;
+      }
       try {
         const r = await fetch(`/api/heldout/${index}?nx=${get().nx}`);
         const d = await r.json();
@@ -251,6 +310,23 @@ export const useStore = create<Store>((set, get) => {
     },
 
     simulate: () => {
+      if (STATIC) {
+        if (!engineWorker) return;
+        const { u0, nu, nx, nt, presetId, params } = get();
+        const reqId = crypto.randomUUID();
+        set({ reqId, predictions: {}, truth: null, metrics: {}, pinnStatus: null, refined: null });
+        engineWorker.postMessage({
+          type: "simulate",
+          id: reqId,
+          u0: Array.from(u0),
+          nu,
+          nx,
+          nt,
+          preset: presetId,
+          params,
+        });
+        return;
+      }
       if (!socket) return;
       const { u0, nu, nx, nt, presetId, params } = get();
       const reqId = crypto.randomUUID();
@@ -288,7 +364,32 @@ export const useStore = create<Store>((set, get) => {
       document.documentElement.dataset.theme = theme;
       set({ theme });
     },
-    toggleModel: (m) => set({ activeModels: { ...get().activeModels, [m]: !get().activeModels[m] } }),
+    setView: (v) => set({ view: v }),
+    setCompareMode: (m) => {
+      const sel = get().compareSel;
+      const next =
+        m === "single"
+          ? sel.slice(0, 1).length
+            ? sel.slice(0, 1)
+            : ["fno"]
+          : m === "pair"
+            ? sel.length >= 2
+              ? sel.slice(0, 2)
+              : ["fno", "pino"]
+            : sel;
+      set({ compareMode: m, compareSel: next });
+    },
+    pickCompare: (m) => {
+      const { compareMode, compareSel } = get();
+      if (compareMode === "single") {
+        set({ compareSel: [m] });
+        return;
+      }
+      let sel = compareSel.includes(m) ? compareSel.filter((x) => x !== m) : [...compareSel, m];
+      if (sel.length > 2) sel = sel.slice(-2);
+      if (sel.length === 0) sel = [m];
+      set({ compareSel: sel });
+    },
     setTIndex: (i) => set({ tIndex: i }),
     togglePlay: () => set({ playing: !get().playing }),
     setPresenter: (b) => set({ presenter: b }),

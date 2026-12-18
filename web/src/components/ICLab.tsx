@@ -24,7 +24,7 @@ function U0Preview({ u0 }: { u0: Float32Array }) {
 }
 
 export function ICLab() {
-  const { presets, presetId, params, nu, nx, u0 } = useStore(
+  const { presets, presetId, params, nu, nx, u0, isStatic } = useStore(
     useShallow((s) => ({
       presets: s.presets,
       presetId: s.presetId,
@@ -32,6 +32,7 @@ export function ICLab() {
       nu: s.nu,
       nx: s.nx,
       u0: s.u0,
+      isStatic: s.isStatic,
     })),
   );
   const setPreset = useStore((s) => s.setPreset);
@@ -48,7 +49,7 @@ export function ICLab() {
       <U0Preview u0={u0} />
 
       <div style={{ display: "flex", flexWrap: "wrap", gap: 6, margin: "12px 0" }}>
-        {presets.map((p) => (
+        {presets.filter((p) => !isStatic || p.id !== "drawn").map((p) => (
           <button
             key={p.id}
             className={p.id === presetId ? "active" : ""}
@@ -90,18 +91,20 @@ export function ICLab() {
       </button>
       {draw && <DrawCanvas />}
 
-      <div style={{ borderTop: "1px solid var(--hairline)", margin: "12px 0", paddingTop: 12 }}>
-        <div className="microlabel" style={{ marginBottom: 6 }}>Grid N (resolution)</div>
-        <div style={{ display: "flex", gap: 6 }}>
-          {[256, 512, 1024].map((n) => (
-            <button key={n} className={n === nx ? "active" : ""} style={{ flex: 1, fontSize: 11, padding: "4px 0" }} onClick={() => setNx(n)}>
-              {n}
-            </button>
-          ))}
+      {!isStatic && (
+        <div style={{ borderTop: "1px solid var(--hairline)", margin: "12px 0", paddingTop: 12 }}>
+          <div className="microlabel" style={{ marginBottom: 6 }}>Grid N (resolution)</div>
+          <div style={{ display: "flex", gap: 6 }}>
+            {[256, 512, 1024].map((n) => (
+              <button key={n} className={n === nx ? "active" : ""} style={{ flex: 1, fontSize: 11, padding: "4px 0" }} onClick={() => setNx(n)}>
+                {n}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      )}
 
-      <div style={{ borderTop: "1px solid var(--hairline)", paddingTop: 12 }}>
+      <div style={{ borderTop: "1px solid var(--hairline)", margin: "12px 0", paddingTop: 12 }}>
         <div style={{ display: "flex", justifyContent: "space-between" }}>
           <span className="microlabel">ν (truth only)</span>
           <span className="num" style={{ fontSize: 11 }}>{nu.toExponential(2)}</span>
@@ -111,6 +114,13 @@ export function ICLab() {
           <span className="pill" style={{ color: "var(--accent-b)", borderColor: "var(--accent-b)" }}>OOD · operator learned for one ν</span>
         )}
       </div>
+
+      {isStatic && (
+        <p style={{ fontSize: 11, color: "var(--muted)", lineHeight: 1.5, margin: "4px 0 0" }}>
+          Live in-browser inference — the FNO, PINO and ground-truth solver all run client-side.
+          Live PINN training / refinement run in the full version (source link in the top bar).
+        </p>
+      )}
 
       <div style={{ borderTop: "1px solid var(--hairline)", margin: "12px 0 0", paddingTop: 12 }}>
         <OODMeter />

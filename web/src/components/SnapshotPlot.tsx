@@ -4,7 +4,7 @@ import { useShallow } from "zustand/react/shallow";
 import { MODEL_COLORS } from "../api/types";
 import { absMax } from "../fieldutils";
 import { xGrid } from "../ic";
-import { useStore } from "../store";
+import { resolveModels, useStore } from "../store";
 
 const W = 620;
 const H = 250;
@@ -29,11 +29,12 @@ function shockX(u: Float32Array, x: Float32Array): number {
 }
 
 export function SnapshotPlot() {
-  const { truth, predictions, activeModels, nx, nt, tIndex, playing, u0 } = useStore(
+  const { truth, predictions, compareMode, compareSel, nx, nt, tIndex, playing, u0 } = useStore(
     useShallow((s) => ({
       truth: s.truth,
       predictions: s.predictions,
-      activeModels: s.activeModels,
+      compareMode: s.compareMode,
+      compareSel: s.compareSel,
       nx: s.nx,
       nt: s.nt,
       tIndex: s.tIndex,
@@ -56,8 +57,8 @@ export function SnapshotPlot() {
   const A = Math.max(0.6, absMax(truth.field));
   const i = Math.min(tIndex, nt - 1);
   const tStar = i / (nt - 1);
-  const series = ["truth", "fno", "pino", "pinn"]
-    .filter((m) => activeModels[m] && (m === "truth" ? truth : predictions[m]))
+  const series = ["truth", ...resolveModels(compareMode, compareSel)]
+    .filter((m) => (m === "truth" ? truth : predictions[m]))
     .map((m) => {
       const f = m === "truth" ? truth.field : predictions[m].field;
       return { m, u: rowAt(f.data, f.nx, Math.min(i, f.nt - 1)), nx: f.nx };

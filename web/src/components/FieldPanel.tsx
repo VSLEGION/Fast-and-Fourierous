@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { MODEL_COLORS, MODEL_LABELS } from "../api/types";
 import { absMax } from "../fieldutils";
-import { useStore } from "../store";
+import { resolveModels, useStore } from "../store";
 import { HeatmapCanvas } from "./HeatmapCanvas";
 
 function characteristics(u0: Float32Array, nx: number) {
@@ -72,11 +72,12 @@ function Overlay({
 }
 
 export function FieldPanel() {
-  const { truth, predictions, activeModels, nt, tIndex, nx } = useStore(
+  const { truth, predictions, compareMode, compareSel, nt, tIndex, nx } = useStore(
     useShallow((s) => ({
       truth: s.truth,
       predictions: s.predictions,
-      activeModels: s.activeModels,
+      compareMode: s.compareMode,
+      compareSel: s.compareSel,
       nt: s.nt,
       tIndex: s.tIndex,
       nx: s.nx,
@@ -87,8 +88,7 @@ export function FieldPanel() {
   const A = truth ? Math.max(0.6, absMax(truth.field)) : 1;
   const tStar = tIndex / (nt - 1);
 
-  const cells = ["truth", "fno", "pino", "pinn"]
-    .filter((m) => activeModels[m])
+  const cells = ["truth", ...resolveModels(compareMode, compareSel)]
     .map((m) => {
       const field = m === "truth" ? truth?.field ?? null : predictions[m]?.field ?? null;
       const ms = m === "truth" ? truth?.ms : predictions[m]?.ms;
@@ -118,7 +118,11 @@ export function FieldPanel() {
                 {MODEL_LABELS[m]}
               </span>
               {m === "truth" && truth && <span className="pill">{truth.source}</span>}
-              {m !== "truth" && ms != null && <span className="num" style={{ fontSize: 10, color: "var(--muted)" }}>{ms.toFixed(1)} ms</span>}
+              {m !== "truth" && ms != null && ms > 0 && (
+                <span className="num" style={{ fontSize: 10, color: "var(--muted)" }} title="in-browser compute time">
+                  {ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${ms.toFixed(0)} ms`}
+                </span>
+              )}
             </div>
             <div
               style={{ position: "relative", aspectRatio: "1.15", overflow: "hidden", borderRadius: 8, background: "var(--panel)" }}
