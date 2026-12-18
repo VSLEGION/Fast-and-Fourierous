@@ -1,0 +1,124 @@
+{
+  "fno": {
+    "available": true,
+    "kind": "operator",
+    "metrics": {
+      "test_rel_l2_256": 0.005396921682780489,
+      "test_rel_l2_1024": 0.005387351987408509,
+      "superres_ratio_1024_over_256": 0.998226823375534,
+      "classic_zeroshot_t_rel_l2": 0.01435806163947857,
+      "latency_256_ms": {
+        "p50": 3.015199999936158,
+        "p95": 3.473585000301682,
+        "mean": 2.883901999975933,
+        "min": 1.9198999998479849
+      },
+      "latency_1024_ms": {
+        "p50": 4.149100000176986,
+        "p95": 8.874000000196245,
+        "mean": 5.437917000072048,
+        "min": 4.00660000013886
+      },
+      "best_val_rel_l2": 0.005250526126474142,
+      "train_seconds": 1870.4,
+      "epochs": 500,
+      "num_params": 16802497
+    },
+    "env": {
+      "git_hash": "nogit",
+      "torch_version": "2.11.0+cu128",
+      "python_version": "3.13.6",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "timestamp": "2026-11-22T13:18:25",
+      "cuda_available": true,
+      "gpu_name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU"
+    }
+  },
+  "pino": {
+    "available": true,
+    "kind": "operator",
+    "metrics": {
+      "test_rel_l2_256": 0.010009810964514712,
+      "test_rel_l2_1024": 0.010005041940752244,
+      "residual_rms_pino": 0.05855048688475687,
+      "residual_rms_fno": 0.2955723467021718,
+      "residual_ratio_pino_over_fno": 0.19809189708722724,
+      "residual_pino_over_floor": 1.297488194064954,
+      "refine": {
+        "boosted_c0.4": {
+          "rel_l2_before": 0.84067654755793,
+          "rel_l2_after": 0.16031367535616106
+        },
+        "linear_eps0.05": {
+          "rel_l2_before": 0.004479166315542615,
+          "rel_l2_after": 0.0006936924087294255
+        }
+      },
+      "best_val_data_rel_l2": 0.005174760706722736,
+      "residual_floor_R0": 0.04512602669726161,
+      "train_seconds": 6631.2,
+      "epochs": 250
+    },
+    "env": {
+      "git_hash": "nogit",
+      "torch_version": "2.11.0+cu128",
+      "python_version": "3.13.6",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "timestamp": "2026-11-22T17:43:54",
+      "cuda_available": true,
+      "gpu_name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU"
+    }
+  },
+  "pinn_classic": {
+    "available": true,
+    "kind": "pinn",
+    "metrics": {
+      "rel_l2": 0.0004774429699943608,
+      "linf": 0.005298179922132699,
+      "shock_dx": 2.456299802453437e-05,
+      "adam_seconds": 230.85,
+      "lbfgs_seconds": 1114.98,
+      "train_seconds": 1345.83,
+      "lbfgs_closure_calls": 5449,
+      "num_params": 3021,
+      "final_loss_pde": 3.074372845793072e-06,
+      "final_loss_ic": 1.900774871489448e-07,
+      "final_loss_bc": 3.670858265919195e-08
+    },
+    "env": {
+      "git_hash": "nogit",
+      "torch_version": "2.11.0+cu128",
+      "python_version": "3.13.6",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "timestamp": "2026-11-22T12:29:36",
+      "cuda_available": true,
+      "gpu_name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU"
+    }
+  },
+  "pinn_fast": {
+    "available": true,
+    "kind": "pinn",
+    "metrics": {
+      "rel_l2": 0.016596087173345393,
+      "linf": 0.190994545817375,
+      "shock_dx": 0.0010512140691456427,
+      "adam_seconds": 49.41,
+      "lbfgs_seconds": 14.57,
+      "train_seconds": 63.99,
+      "lbfgs_closure_calls": 534,
+      "num_params": 3021,
+      "final_loss_pde": 0.00029715229175053537,
+      "final_loss_ic": 7.650030602235347e-05,
+      "final_loss_bc": 6.950564511498669e-06
+    },
+    "env": {
+      "git_hash": "nogit",
+      "torch_version": "2.11.0+cu128",
+      "python_version": "3.13.6",
+      "platform": "Windows-11-10.0.26300-SP0",
+      "timestamp": "2026-11-22T12:33:55",
+      "cuda_available": true,
+      "gpu_name": "NVIDIA GeForce RTX 5070 Ti Laptop GPU"
+    }
+  }
+}

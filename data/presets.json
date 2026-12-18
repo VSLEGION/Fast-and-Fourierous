@@ -1,0 +1,133 @@
+{
+  "presets": [
+    {
+      "id": "classic",
+      "label": "Classic  \u2212sin(\u03c0x)",
+      "source": "EXACT",
+      "params": {}
+    },
+    {
+      "id": "shifted",
+      "label": "Shifted classic",
+      "source": "SYMMETRY",
+      "params": {
+        "s": {
+          "min": -1.0,
+          "max": 1.0,
+          "default": 0.3,
+          "step": 0.01
+        }
+      }
+    },
+    {
+      "id": "boosted",
+      "label": "Boosted classic (OOD)",
+      "source": "SYMMETRY",
+      "ood": true,
+      "params": {
+        "c": {
+          "min": -0.6,
+          "max": 0.6,
+          "default": 0.4,
+          "step": 0.01
+        }
+      }
+    },
+    {
+      "id": "linear",
+      "label": "Linear limit (OOD)",
+      "source": "ANALYTIC",
+      "ood": true,
+      "params": {
+        "eps": {
+          "min": 0.01,
+          "max": 0.3,
+          "default": 0.05,
+          "step": 0.01
+        }
+      }
+    },
+    {
+      "id": "two_wave",
+      "label": "Two-wave",
+      "source": "SOLVER",
+      "params": {
+        "A": {
+          "min": -1.0,
+          "max": 1.0,
+          "default": 0.6,
+          "step": 0.01
+        },
+        "B": {
+          "min": -1.0,
+          "max": 1.0,
+          "default": 0.4,
+          "step": 0.01
+        },
+        "phi1": {
+          "min": 0.0,
+          "max": 6.283,
+          "default": 0.0,
+          "step": 0.01
+        },
+        "phi2": {
+          "min": 0.0,
+          "max": 6.283,
+          "default": 0.0,
+          "step": 0.01
+        }
+      }
+    },
+    {
+      "id": "n_wave",
+      "label": "Smoothed N-wave",
+      "source": "SOLVER",
+      "params": {
+        "amp": {
+          "min": 0.3,
+          "max": 1.2,
+          "default": 1.0,
+          "step": 0.01
+        }
+      }
+    },
+    {
+      "id": "gaussian",
+      "label": "Gaussian pulse (zero mean)",
+      "source": "SOLVER",
+      "params": {
+        "x0": {
+          "min": -1.0,
+          "max": 1.0,
+          "default": 0.0,
+          "step": 0.01
+        },
+        "width": {
+          "min": 0.05,
+          "max": 0.4,
+          "default": 0.15,
+          "step": 0.01
+        }
+      }
+    },
+    {
+      "id": "heldout",
+      "label": "Held-out test sample",
+      "source": "HELD-OUT",
+      "params": {
+        "index": {
+          "min": 0,
+          "max": 199,
+          "default": 0,
+          "step": 1
+        }
+      }
+    },
+    {
+      "id": "drawn",
+      "label": "Hand-drawn",
+      "source": "SOLVER",
+      "params": {}
+    }
+  ]
+}
