@@ -1,1 +1,1 @@
-"""Training loops for PINN, FNO and PINO (CLAUDE.md §5)."""
+"""Training loops for PINN, FNO and PINO (the spec §5)."""

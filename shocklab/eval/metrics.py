@@ -1,7 +1,7 @@
 """Accuracy metrics shared by every model, computed vs truth on a common grid.
 
 All metrics take fields of shape (nt, nx) on the periodic grid x_j = -1 + 2j/N
-and are computed in float64 (CLAUDE.md §6.5, §10):
+and are computed in float64 (the spec §6.5, §10):
 
   - rel_l2:  relative L2 over the whole space-time field,
   - linf:    max absolute error,

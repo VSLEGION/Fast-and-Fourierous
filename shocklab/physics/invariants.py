@@ -1,7 +1,7 @@
 """Physics invariants, the PDE residual, the shock locator, and symmetry transforms.
 
 Burgers' equation u_t + u u_x = nu u_xx on periodic [-1, 1) has the exact
-properties used throughout Shock Lab's physics checks and UI (CLAUDE.md §1, §6):
+properties used throughout Shock Lab's physics checks and UI (the spec §1, §6):
 
   - the mean int u dx is conserved,
   - the energy E(t) = 1/2 int u^2 dx is non-increasing (dE/dt = -nu int u_x^2 dx),
@@ -127,7 +127,7 @@ def translate(u: np.ndarray, s: float, axis: int = -1) -> np.ndarray:
 def galilean_boost(U: np.ndarray, t: np.ndarray, c: float) -> np.ndarray:
     """Galilean boost of a solution: returns V(x,t) = U(x - c t, t) + c.
 
-    Maps the solution for IC u0 to the solution for IC u0 + c (CLAUDE.md §1).
+    Maps the solution for IC u0 to the solution for IC u0 + c (the spec §1).
 
     Args:
         U: (nt, nx) space-time field, snapshots at times ``t``.

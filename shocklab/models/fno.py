@@ -1,4 +1,4 @@
-"""Space-time Fourier Neural Operator (FNO-2D) for Burgers' equation (CLAUDE.md §5.2).
+"""Space-time Fourier Neural Operator (FNO-2D) for Burgers' equation (the spec §5.2).
 
 The FNO learns the SOLUTION OPERATOR from data: given an initial condition u0(x),
 it maps to the full space-time field u(x, t) in one forward pass.

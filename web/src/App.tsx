@@ -38,7 +38,7 @@ export function App() {
     return () => clearInterval(id);
   }, [playing, nt]);
 
-  // keyboard shortcuts (CLAUDE.md §7)
+  // keyboard shortcuts (the spec §7)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const s = useStore.getState();

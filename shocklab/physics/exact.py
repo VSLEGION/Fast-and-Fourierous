@@ -13,7 +13,7 @@ log-weights and subtract the row max before exponentiating (log-sum-exp).
 
 Ported VERBATIM from 01_physics_and_data.ipynb (function ``burgers_exact_sine``).
 This is the ground truth the solver is checked against; do not change its
-numerics without re-running tests/test_physics.py (CLAUDE.md §0, §1).
+numerics without re-running tests/test_physics.py (the spec §0, §1).
 """
 
 from __future__ import annotations

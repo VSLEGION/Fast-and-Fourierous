@@ -1,6 +1,6 @@
 """Train the 'fundamental' PINN on the classic Burgers case u0 = -sin(pi x).
 
-Pipeline (CLAUDE.md §5.1):
+Pipeline (the spec §5.1):
   1. Adam (lr 1e-3, ~10k iters) on L = w_pde*L_pde + w_ic*L_ic + w_bc*L_bc,
      with collocation points resampled every ``resample_every`` iterations.
   2. L-BFGS (strong Wolfe) on fixed collocation points, optionally in float64.

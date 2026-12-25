@@ -1,4 +1,4 @@
-"""Per-model metric scorecard vs truth on a common grid (CLAUDE.md §6.5)."""
+"""Per-model metric scorecard vs truth on a common grid (the spec §6.5)."""
 
 from __future__ import annotations
 

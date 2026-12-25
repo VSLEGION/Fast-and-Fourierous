@@ -1,4 +1,4 @@
-"""Compute the ground-truth field for an initial condition, with an LRU cache (CLAUDE.md §6.2).
+"""Compute the ground-truth field for an initial condition, with an LRU cache (the spec §6.2).
 
 Truth source is chosen from the preset (and falls back to the solver for anything
 custom):
@@ -50,7 +50,7 @@ def _resample_field(field: np.ndarray, nx: int, nt: int) -> np.ndarray:
 
 
 def _solve_resolution(nx: int, nu: float) -> int:
-    """N >= next_pow2(4/nu), also >= nx and >= 256, capped at 8192 (CLAUDE.md §1)."""
+    """N >= next_pow2(4/nu), also >= nx and >= 256, capped at 8192 (the spec §1)."""
     target = max(4.0 / nu, nx, 256)
     N = 1 << int(math.ceil(math.log2(target)))
     return min(N, 8192)

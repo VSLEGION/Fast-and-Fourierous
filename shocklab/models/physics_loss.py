@@ -6,7 +6,7 @@ The residual r = u_t + u u_x - nu u_xx is evaluated on a field u of shape
   * u_x, u_xx are computed SPECTRALLY in x (exact for the band-limited field),
   * u_t is a 2nd-order finite difference in t (one-sided at the ends),
 
-matching CLAUDE.md §5.3. Everything is torch and autograd-friendly, so the loss
+matching the spec §5.3. Everything is torch and autograd-friendly, so the loss
 can be backpropagated into the FNO weights (training) or into a single instance
 (test-time "Refine with physics"). FFTs stay in float32/complex64.
 """

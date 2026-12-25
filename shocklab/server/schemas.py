@@ -1,4 +1,4 @@
-"""WebSocket / REST message schemas and the base64 float32 field codec (CLAUDE.md §6.6).
+"""WebSocket / REST message schemas and the base64 float32 field codec (the spec §6.6).
 
 Arrays travel as base64 little-endian float32. Space-time fields are [nt][nx]
 row-major. These pydantic models mirror web/src/api/types.ts (keep in sync).

@@ -1,4 +1,4 @@
-"""Model registry: load the trained checkpoints and expose prediction methods (CLAUDE.md §6).
+"""Model registry: load the trained checkpoints and expose prediction methods (the spec §6).
 
 Loads the FNO, PINO and PINN checkpoints (whichever exist) onto the device with
 their metrics.json (training cost, provenance). No silent fallback: missing

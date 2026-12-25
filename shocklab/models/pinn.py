@@ -1,7 +1,7 @@
 """The 'fundamental' (Raissi-style) PINN for the classic Burgers case.
 
 u_theta(x, t) is a plain MLP: inputs (x, t), 8 hidden layers x 20 units, tanh,
-Xavier init (CLAUDE.md §5.1). It learns ONE solution from the physics alone --
+Xavier init (the spec §5.1). It learns ONE solution from the physics alone --
 the PDE residual u_t + u u_x - nu u_xx, the initial condition, and a soft
 periodic boundary condition -- with no data.
 

@@ -1,6 +1,6 @@
 // Space-time FNO forward pass, in the browser with no backend. Numerically matches
 // the trained PyTorch model (rel L2 ~3e-7 fp32; ~7e-5 with fp16 weights). Same code
-// runs the FNO and PINO checkpoints (identical architecture, CLAUDE.md §5.2).
+// runs the FNO and PINO checkpoints (identical architecture, the spec §5.2).
 //
 // The spectral layers keep only (modes_x=32, modes_t=16) Fourier modes, so instead
 // of full FFTs we apply small DFT matmuls directly to those modes (verified

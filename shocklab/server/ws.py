@@ -1,4 +1,4 @@
-"""WebSocket protocol handler: simulate / train_pinn / refine / cancel (CLAUDE.md §6.6).
+"""WebSocket protocol handler: simulate / train_pinn / refine / cancel (the spec §6.6).
 
 Design:
   * One outgoing queue per connection, drained by a single ``sender`` task, so

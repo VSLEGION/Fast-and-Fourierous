@@ -63,7 +63,7 @@ export function buildU0(presetId: string, p: Record<string, number>, nx: number)
   return u;
 }
 
-/** Project a sampled curve onto a periodic, low-pass IC (hand-drawn input, CLAUDE.md §6.3). */
+/** Project a sampled curve onto a periodic, low-pass IC (hand-drawn input, the spec §6.3). */
 export function lowpassProject(
   y: Float32Array,
   maxMode = 32,

@@ -1,1 +1,1 @@
-"""Neural network models: PINN, FNO-2D, PINO (CLAUDE.md §5)."""
+"""Neural network models: PINN, FNO-2D, PINO (the spec §5)."""

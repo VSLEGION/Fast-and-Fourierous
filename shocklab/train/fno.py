@@ -1,4 +1,4 @@
-"""Train the space-time FNO-2D on the Burgers dataset (CLAUDE.md §5.2).
+"""Train the space-time FNO-2D on the Burgers dataset (the spec §5.2).
 
 Relative-L2 loss over the full space-time field, Adam (lr 1e-3) with cosine
 decay, ~500 epochs, batch 20, trained on 256 x 51. The checkpoint is selected on

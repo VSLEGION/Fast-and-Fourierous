@@ -5,10 +5,10 @@ It draws u0 ~ N(0, 625 (-Delta + 25 I)^{-2}) on periodic [-1, 1): a random
 Fourier series whose mode-n amplitude has std sqrt(625 / ((pi n)^2 + 25)^2),
 then rescales each sample so its peak |u0| lands in ``amp`` (default [0.5, 1.0]).
 This is the FNO paper's distribution and keeps the classic -sin(pi x) case
-in-distribution (CLAUDE.md §3).
+in-distribution (the spec §3).
 
 The presets below are the "values we know the answer to" used as UI initial
-conditions (CLAUDE.md §6.3). They are pure functions of the grid x.
+conditions (the spec §6.3). They are pure functions of the grid x.
 """
 
 from __future__ import annotations
@@ -43,7 +43,7 @@ def random_ic(
     return u0
 
 
-# --- Presets (CLAUDE.md §6.3) -------------------------------------------------
+# --- Presets (the spec §6.3) -------------------------------------------------
 # Each returns u0 sampled on the given grid x (use x_grid(N) for the default grid).
 
 
@@ -102,7 +102,7 @@ def n_wave(x: np.ndarray, amp: float = 1.0, n_modes: int = 16) -> np.ndarray:
     """Smoothed (band-limited) sawtooth / N-wave, zero mean (SOLVER truth).
 
     A sawtooth has Fourier series sum_n (2/(pi n)) (-1)^{n+1} sin(n pi x); we
-    truncate it to ``n_modes`` so it stays resolved (modes <= 32, CLAUDE.md §6.3).
+    truncate it to ``n_modes`` so it stays resolved (modes <= 32, the spec §6.3).
     """
     u = np.zeros_like(x, dtype=float)
     for k in range(1, n_modes + 1):
@@ -121,7 +121,7 @@ def project_periodic_lowpass(
 
     ``y`` must be sampled on the periodic grid x_grid(len(y)). Fourier modes above
     ``max_mode`` are zeroed, the mean is optionally removed, and the amplitude is
-    clamped to [-clamp, clamp] (CLAUDE.md §6.3 item 9).
+    clamped to [-clamp, clamp] (the spec §6.3 item 9).
     """
     from scipy import fft as sfft
 

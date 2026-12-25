@@ -1,4 +1,4 @@
-"""Inference latency benchmark (CLAUDE.md §5.2, §6): p50/p95 for batch-1, after warmup."""
+"""Inference latency benchmark (the spec §5.2, §6): p50/p95 for batch-1, after warmup."""
 
 from __future__ import annotations
 

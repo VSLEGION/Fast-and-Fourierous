@@ -36,3 +36,7 @@ CLAUDE.md
 
 # Env
 .env
+
+# AI-assistant instructions (kept local, not tracked)
+CLAUDE.md
+AGENTS.md

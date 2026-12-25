@@ -1,1 +1,1 @@
-"""FastAPI server: registry, WebSocket protocol, truth cache, presets (CLAUDE.md §6)."""
+"""FastAPI server: registry, WebSocket protocol, truth cache, presets (the spec §6)."""

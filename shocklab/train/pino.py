@@ -7,7 +7,7 @@ The PINO is the FNO architecture (§5.2) trained with the PINN's physics loss ad
 L_pde is the Burgers residual on a FINER time grid (256 x 101, querying the model
 there), with u_x, u_xx spectral in x and u_t a 2nd-order finite difference in t,
 normalized by the truth's own residual level R0 so the finite-difference floor is
-not penalized (CLAUDE.md §5.3).
+not penalized (the spec §5.3).
 
 ``refine`` is the test-time, instance-wise fine-tuning: starting from the PINO
 weights, minimize L_pde + L_ic ONLY (no data) for a given IC. It operates on a

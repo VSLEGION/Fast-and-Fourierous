@@ -1,4 +1,4 @@
-// Export the current space-time fields view as a labeled PNG (CLAUDE.md §7, `E` key).
+// Export the current space-time fields view as a labeled PNG (the spec §7, `E` key).
 // WebGL canvases are created with preserveDrawingBuffer:true so drawImage reads them.
 
 const TAGS = ["truth", "fno", "pino", "pinn"];

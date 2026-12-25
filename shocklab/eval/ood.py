@@ -1,4 +1,4 @@
-"""Out-of-distribution meter for an initial condition (CLAUDE.md §6.4).
+"""Out-of-distribution meter for an initial condition (the spec §6.4).
 
 Scores u0 against the training distribution (GRF ICs, zero mean, peak |u0| in
 [0.5, 1.0], energy concentrated in low modes) along three axes:
@@ -23,7 +23,7 @@ HIGH_FRAC_TOL = 0.15
 
 
 def grf_mode_std(n: np.ndarray) -> np.ndarray:
-    """Training GRF per-mode std: sqrt(625 / ((pi n)^2 + 25)^2) (CLAUDE.md §3)."""
+    """Training GRF per-mode std: sqrt(625 / ((pi n)^2 + 25)^2) (the spec §3)."""
     return np.sqrt(625.0 / ((np.pi * n) ** 2 + 25.0) ** 2)
 
 

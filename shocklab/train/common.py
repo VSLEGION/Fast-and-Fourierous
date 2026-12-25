@@ -1,6 +1,6 @@
 """Shared training utilities: seeding, device, timers, run logging and checkpoints.
 
-Every run writes to checkpoints/<model>/ (CLAUDE.md §4, §10):
+Every run writes to checkpoints/<model>/ (the spec §4, §10):
     model.pt        state dict
     config.yaml     the exact config used
     metrics.json    config + git hash + GPU + torch version + timings + results

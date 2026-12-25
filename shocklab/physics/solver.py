@@ -8,7 +8,7 @@ This is the trusted reference ("truth") for any initial condition. It is ported
 VERBATIM from 01_physics_and_data.ipynb (function ``burgers_solve``). The
 numerics are verified against the exact Cole-Hopf solution in
 tests/test_physics.py and MUST NOT be changed without re-running those tests and
-telling the user (CLAUDE.md §0, §1):
+telling the user (the spec §0, §1):
 
   - ETDRK4 time stepping (Cox-Matthews 2002) with Kassam-Trefethen (2005)
     contour-integral coefficients, M = 32 points, to avoid 0/0 at small k.

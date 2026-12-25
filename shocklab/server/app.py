@@ -1,6 +1,6 @@
 """FastAPI app: REST endpoints + the /ws protocol, serving the built frontend in prod.
 
-REST (CLAUDE.md §6.6):
+REST (the spec §6.6):
     GET /api/health   -> status, device, loaded models
     GET /api/presets  -> the UI preset definitions
     GET /api/models   -> loaded checkpoints with their metrics.json

@@ -1,4 +1,4 @@
-// Perceptual colormap LUTs exported to 256-entry RGBA tables (CLAUDE.md §7):
+// Perceptual colormap LUTs exported to 256-entry RGBA tables (the spec §7):
 //   - `balance`/RdBu_r: diverging, centered on 0, for the field u
 //   - `magma`: sequential, for errors (shared log scale across models)
 

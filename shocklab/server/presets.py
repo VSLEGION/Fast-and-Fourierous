@@ -1,4 +1,4 @@
-"""The UI presets -- "values we know the answer to" -- and their truth sources (CLAUDE.md §6.3).
+"""The UI presets -- "values we know the answer to" -- and their truth sources (the spec §6.3).
 
 Each preset carries its truth-source chip and the slider parameters the UI should
 render. ``build_u0`` reconstructs the initial condition on a grid from a preset id
