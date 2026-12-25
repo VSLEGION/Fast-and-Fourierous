@@ -52,7 +52,7 @@ export function SnapshotPlot() {
     return m < -1e-6 ? Math.min(1, -1 / m) : 1;
   }, [u0, nx]);
 
-  if (!truth) return <div className="panel" style={{ padding: 12 }}><span className="microlabel">04 — Snapshot</span></div>;
+  if (!truth) return <div className="panel" style={{ padding: 12 }}><span className="microlabel panel-head">04 · Snapshot</span></div>;
 
   const A = Math.max(0.6, absMax(truth.field));
   const i = Math.min(tIndex, nt - 1);
@@ -94,7 +94,7 @@ export function SnapshotPlot() {
   return (
     <div className="panel" style={{ padding: 12 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 4 }}>
-        <span className="microlabel">04 — Snapshot u(x, t*)&nbsp;&nbsp;+ shock lens</span>
+        <span className="microlabel panel-head">04 · Snapshot u(x, t*)&nbsp;&nbsp;+ shock lens</span>
         <span className="num" style={{ fontSize: 11, color: "var(--muted)" }}>t* = {tStar.toFixed(2)}</span>
       </div>
       <div style={{ position: "relative" }}>

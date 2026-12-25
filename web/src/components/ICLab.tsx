@@ -1,10 +1,14 @@
 import { scaleLinear } from "d3-scale";
+import katex from "katex";
 import { useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { xGrid } from "../ic";
 import { NU_DEFAULT, useStore } from "../store";
 import { DrawCanvas } from "./DrawCanvas";
 import { OODMeter } from "./OODMeter";
+import { StatsForNerds } from "./StatsForNerds";
+
+const EQ = katex.renderToString("u_t + u\\,u_x = \\nu\\,u_{xx}", { throwOnError: false });
 
 function U0Preview({ u0 }: { u0: Float32Array }) {
   const n = u0.length;
@@ -44,8 +48,14 @@ export function ICLab() {
   const preset = presets.find((p) => p.id === presetId);
 
   return (
-    <div className="panel" style={{ padding: 14, height: "100%", overflowY: "auto" }}>
-      <div className="microlabel" style={{ marginBottom: 8 }}>01 — Initial condition</div>
+    <div style={{ height: "100%", overflowY: "auto", display: "flex", flexDirection: "column", gap: 12, paddingRight: 2 }}>
+      <div className="panel panel-blur" style={{ padding: 14 }}>
+      <div style={{ textAlign: "center", marginBottom: 14, paddingBottom: 14, borderBottom: "1px solid var(--hairline)" }}>
+        <div style={{ fontSize: 22, color: "var(--ink)" }} dangerouslySetInnerHTML={{ __html: EQ }} />
+        <div style={{ fontSize: 12.5, color: "var(--muted)", marginTop: 6 }}>Viscous Burgers' equation</div>
+      </div>
+
+      <div className="microlabel panel-head" style={{ marginBottom: 8 }}>01 · Initial condition</div>
       <U0Preview u0={u0} />
 
       <div style={{ display: "flex", flexWrap: "wrap", gap: 6, margin: "12px 0" }}>
@@ -117,13 +127,16 @@ export function ICLab() {
 
       {isStatic && (
         <p style={{ fontSize: 11, color: "var(--muted)", lineHeight: 1.5, margin: "4px 0 0" }}>
-          Live in-browser inference — the FNO, PINO and ground-truth solver all run client-side.
+          Live in-browser inference: the FNO, PINO and ground-truth solver all run client-side.
           Live PINN training / refinement run in the full version (source link in the top bar).
         </p>
       )}
 
-      <div style={{ borderTop: "1px solid var(--hairline)", margin: "12px 0 0", paddingTop: 12 }}>
+      </div>
+
+      <div className="panel panel-blur" style={{ padding: 14 }}>
         <OODMeter />
+        <StatsForNerds />
       </div>
     </div>
   );

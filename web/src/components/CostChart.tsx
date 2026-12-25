@@ -31,7 +31,7 @@ export function CostChart() {
 
   return (
     <div className="panel" style={{ padding: 12 }}>
-      <span className="microlabel">Cost amortization · cumulative wall-clock vs queries</span>
+      <span className="microlabel panel-head">Cost amortization · cumulative wall-clock vs queries</span>
       <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block", marginTop: 6 }}>
         {[1, 1e1, 1e2, 1e3, 1e4].map((v) => (
           <g key={v}>

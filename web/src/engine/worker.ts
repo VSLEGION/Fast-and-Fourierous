@@ -12,11 +12,56 @@ import { loadModel, operatorForward, type ModelWeights } from "./fno";
 import { scorecard } from "./metrics";
 import { oodReport } from "./ood";
 import { computeTruth, type TruthBases } from "./truth";
+import { createGpuEngine, type GpuEngine } from "./webgpu";
 
 let fno: ModelWeights | null = null;
 let pino: ModelWeights | null = null;
 let bases: TruthBases | null = null;
 let classicPinn: Float64Array | null = null;
+
+// WebGPU acceleration (verified identical to the JS forward to ~2e-7). Built lazily
+// on the first simulate for that grid; if WebGPU/an adapter is missing, or an upload
+// or a forward misbehaves, we null it out and fall back to the pure-JS operatorForward.
+let gpu: GpuEngine | null = null;
+let gpuTried = false;
+let engNx = 0, engNt = 0;
+let accel = false; // whether the last forward actually used the GPU
+
+async function ensureGpu(nx: number, nt: number) {
+  if (gpuTried) return;
+  gpuTried = true;
+  try {
+    const e = await createGpuEngine(nx, nt, fno!.modesX, fno!.modesT, fno!.width, fno!.nLayers, fno!.tPadFrac);
+    if (!e) return;
+    e.uploadModel("fno", fno!);
+    e.uploadModel("pino", pino!);
+    gpu = e; engNx = nx; engNt = nt;
+  } catch {
+    gpu = null;
+  }
+}
+
+function sane(field: Float64Array): boolean {
+  let mx = 0;
+  for (let i = 0; i < field.length; i++) {
+    const a = Math.abs(field[i]);
+    if (!Number.isFinite(a)) return false;
+    if (a > mx) mx = a;
+  }
+  return mx < 100; // the solution is O(1); a wildly off field means a bad GPU path
+}
+
+async function forward(name: "fno" | "pino", w: ModelWeights, u0: Float64Array, nx: number, nt: number): Promise<Float64Array> {
+  if (gpu && nx === engNx && nt === engNt) {
+    try {
+      const out = await gpu.forward(name, u0, nt);
+      if (sane(out)) { accel = true; return out; }
+    } catch { /* fall through to JS */ }
+    gpu = null; // disable for the rest of the session on failure
+  }
+  accel = false;
+  return operatorForward(w, u0, nt);
+}
 
 const ctx = self as unknown as Worker;
 
@@ -56,13 +101,15 @@ ctx.onmessage = async (e: MessageEvent) => {
     const t = new Float64Array(nt);
     for (let i = 0; i < nt; i++) t[i] = i / (nt - 1);
 
+    await ensureGpu(nx, nt);
+
     let t0 = performance.now();
-    const fnoField = operatorForward(fno!, u0, nt);
-    ctx.postMessage({ type: "prediction", id, model: "fno", field: payload(fnoField, nx, nt), ms: performance.now() - t0 });
+    const fnoField = await forward("fno", fno!, u0, nx, nt);
+    ctx.postMessage({ type: "prediction", id, model: "fno", field: payload(fnoField, nx, nt), ms: performance.now() - t0, accel });
 
     t0 = performance.now();
-    const pinoField = operatorForward(pino!, u0, nt);
-    ctx.postMessage({ type: "prediction", id, model: "pino", field: payload(pinoField, nx, nt), ms: performance.now() - t0 });
+    const pinoField = await forward("pino", pino!, u0, nx, nt);
+    ctx.postMessage({ type: "prediction", id, model: "pino", field: payload(pinoField, nx, nt), ms: performance.now() - t0, accel });
 
     let pinnField: Float64Array | null = null;
     if (preset === "classic" && classicPinn) {

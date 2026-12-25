@@ -22,8 +22,8 @@ export function LiveTraining() {
   return (
     <div className="panel" style={{ padding: 12, borderColor: "var(--accent-a)" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 6 }}>
-        <span className="microlabel" style={{ color: "var(--accent-a)" }}>
-          07 — Live {training.task === "train_pinn" ? "PINN training" : "physics refinement"} · iter {training.iter}
+        <span className="microlabel panel-head" style={{ color: "var(--accent-a)" }}>
+          07 · Live {training.task === "train_pinn" ? "PINN training" : "physics refinement"} · iter {training.iter}
         </span>
         {training.running && <button onClick={cancel} style={{ fontSize: 11, padding: "2px 10px" }}>Cancel</button>}
       </div>

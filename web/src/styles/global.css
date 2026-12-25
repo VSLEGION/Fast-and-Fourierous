@@ -1,4 +1,4 @@
-/* Shock Lab design system — PhysicsX-inspired, our own brand (CLAUDE.md §7).
+/* Shock Lab design system, PhysicsX-inspired, our own brand (CLAUDE.md §7).
    Monochrome, lots of white space, hairline strokes, mono uppercase micro-labels,
    warm off-white diagram panels, a sparing orange->violet accent. */
 
@@ -50,8 +50,8 @@
   --radius: 12px;
   --radius-pill: 999px;
   --space: 8px;
-  --font-ui: "Inter", system-ui, sans-serif;
-  --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+  --font-ui: "JetBrains Mono", ui-monospace, monospace;
+  --font-display: "JetBrains Mono", ui-monospace, monospace;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 
@@ -70,7 +70,7 @@ body {
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-ui);
-  font-weight: 400;
+  font-weight: 500; /* JetBrains Mono Medium for body */
   -webkit-font-smoothing: antialiased;
   font-feature-settings: "tnum" 1; /* tabular figures */
   overflow: hidden;
@@ -107,7 +107,7 @@ h3 {
   margin: 0;
 }
 
-/* monospace uppercase micro-labels: `01 — INITIAL CONDITION`, `REL L2` */
+/* monospace uppercase micro-labels: `01 · INITIAL CONDITION`, `REL L2` */
 .microlabel {
   font-family: var(--font-mono);
   font-size: 11px;
@@ -115,6 +115,17 @@ h3 {
   letter-spacing: 0.02em;
   text-transform: uppercase;
   color: var(--muted);
+}
+
+/* panel headings in JetBrains Mono Bold for section titles.
+   Overrides .microlabel's weight/uppercase while keeping a tight technical look. */
+.panel-head {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
 }
 
 .num {
@@ -142,6 +153,12 @@ h3 {
 /* inner cards: a lighter glass so hierarchy still reads */
 .panel-warm {
   background: var(--glass-ctl);
+}
+
+/* slight backdrop blur on left-rail panels for legibility over the animation */
+.panel-blur {
+  backdrop-filter: blur(7px) saturate(115%);
+  -webkit-backdrop-filter: blur(7px) saturate(115%);
 }
 
 /* graphing panels (the main stage) get a slight backdrop blur for legibility */
@@ -179,6 +196,23 @@ h3 {
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
+}
+
+/* Brand wordmark: a flowing multi-stop gradient clipped to the text. Ends match
+   (orange) so the 200%-wide pan loops seamlessly. Static under reduced-motion. */
+.brand-logo {
+  background: linear-gradient(90deg, #ff7a1a, #ff5a96, #7b5cff, #00a3a3, #7b5cff, #ff5a96, #ff7a1a);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: brandFlow 7s linear infinite;
+}
+@keyframes brandFlow {
+  to {
+    background-position: 200% center;
+  }
 }
 
 button {

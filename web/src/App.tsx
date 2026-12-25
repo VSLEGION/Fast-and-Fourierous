@@ -50,7 +50,7 @@ export function App() {
       } else if (k === "r") s.refine();
       else if (k === "t") s.trainPinn();
       else if (k === "d") s.toggleTheme();
-      else if (k === "e") exportFieldsPNG(`${s.truth?.source ?? "—"} · preset ${s.presetId} · N${s.nx}`);
+      else if (k === "e") exportFieldsPNG(`${s.truth?.source ?? "–"} · preset ${s.presetId} · N${s.nx}`);
       else if (e.key === "Escape") {
         s.setPresenter(false);
         if (s.admiring) s.toggleAdmire();
@@ -128,7 +128,7 @@ export function App() {
             className="microlabel"
             style={{ padding: "7px 16px", borderRadius: 999, border: "1px solid var(--glass-border)", background: "rgba(0,0,0,0.35)", backdropFilter: "blur(8px)", WebkitBackdropFilter: "blur(8px)" }}
           >
-            Admiring the background — click anywhere or press Esc to return
+            Admiring the background · click anywhere or press Esc to return
           </span>
         </div>
       )}

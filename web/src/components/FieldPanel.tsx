@@ -92,7 +92,8 @@ export function FieldPanel() {
     .map((m) => {
       const field = m === "truth" ? truth?.field ?? null : predictions[m]?.field ?? null;
       const ms = m === "truth" ? truth?.ms : predictions[m]?.ms;
-      return { m, field, ms };
+      const accel = m !== "truth" && predictions[m]?.accel === true;
+      return { m, field, ms, accel };
     });
 
   const hoverVals = hover
@@ -107,20 +108,23 @@ export function FieldPanel() {
   return (
     <div className="panel" style={{ padding: 12 }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 8 }}>
-        <span className="microlabel">02 — Space–time fields&nbsp;&nbsp;u(x, t)</span>
+        <span className="microlabel panel-head">02 · Space–time fields&nbsp;&nbsp;u(x, t)</span>
         <span className="microlabel">t → · x ↑ · n{nx}</span>
       </div>
       <div style={{ display: "grid", gridTemplateColumns: `repeat(${cells.length || 1}, 1fr)`, gap: 10 }}>
-        {cells.map(({ m, field, ms }) => (
+        {cells.map(({ m, field, ms, accel }) => (
           <div key={m}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4, gap: 4 }}>
               <span className="microlabel" style={{ color: MODEL_COLORS[m] }}>
                 {MODEL_LABELS[m]}
               </span>
               {m === "truth" && truth && <span className="pill">{truth.source}</span>}
               {m !== "truth" && ms != null && ms > 0 && (
-                <span className="num" style={{ fontSize: 10, color: "var(--muted)" }} title="in-browser compute time">
-                  {ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${ms.toFixed(0)} ms`}
+                <span style={{ display: "flex", alignItems: "center", gap: 4 }}>
+                  {accel && <span className="pill" style={{ color: "var(--accent-a)", borderColor: "var(--accent-a)" }} title="computed on the GPU via WebGPU">⚡GPU</span>}
+                  <span className="num" style={{ fontSize: 10, color: "var(--muted)" }} title="in-browser compute time">
+                    {ms >= 1000 ? `${(ms / 1000).toFixed(1)} s` : `${ms.toFixed(0)} ms`}
+                  </span>
                 </span>
               )}
             </div>
@@ -136,7 +140,7 @@ export function FieldPanel() {
               {field && <Overlay showChars={m === "truth"} tStar={tStar} hover={hover} />}
               {!field && (
                 <div style={{ position: "absolute", inset: 0, display: "grid", placeItems: "center" }}>
-                  <span className="microlabel">{m === "pinn" ? "—" : "computing…"}</span>
+                  <span className="microlabel">{m === "pinn" ? "–" : "computing…"}</span>
                 </div>
               )}
             </div>
@@ -147,7 +151,7 @@ export function FieldPanel() {
         <div style={{ display: "flex", gap: 14, marginTop: 8 }}>
           {hoverVals.map(({ m, v }) => (
             <span key={m} className="num" style={{ fontSize: 11, color: MODEL_COLORS[m] }}>
-              {MODEL_LABELS[m]} {v == null ? "—" : v.toFixed(3)}
+              {MODEL_LABELS[m]} {v == null ? "–" : v.toFixed(3)}
             </span>
           ))}
         </div>

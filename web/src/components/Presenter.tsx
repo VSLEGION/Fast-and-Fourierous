@@ -5,12 +5,12 @@ type Step = { cap: string; run: (s: ReturnType<typeof useStore.getState>) => voi
 
 export const STORY: Step[] = [
   { cap: "The classic shock  u₀ = −sin(πx). All three models predict against the exact answer.", run: (s) => s.setPreset("classic") },
-  { cap: "The PINN learned ONE solution from physics alone — slow to train, but razor-sharp at the shock.", run: () => {} },
+  { cap: "The PINN learned ONE solution from physics alone: slow to train, but razor-sharp at the shock.", run: () => {} },
   { cap: "The FNO maps any IC → full evolution in ~3 ms. One model, every initial condition.", run: () => {} },
   { cap: "Gaussian pulse: a new IC the FNO has never seen, solved instantly.", run: (s) => s.setPreset("gaussian") },
   { cap: "Shift the classic case: the FNO is EXACTLY translation-equivariant (no x-channel).", run: (s) => s.setPreset("shifted") },
-  { cap: "Boost it (nonzero mean) — out of distribution. The operator struggles here.", run: (s) => s.setPreset("boosted") },
-  { cap: "Refine with physics: no data, just the PDE residual — the shock snaps toward the truth.", run: (s) => { s.setPreset("boosted"); setTimeout(() => s.refine(), 500); } },
+  { cap: "Boost it (nonzero mean): out of distribution. The operator struggles here.", run: (s) => s.setPreset("boosted") },
+  { cap: "Refine with physics: no data, just the PDE residual, and the shock snaps toward the truth.", run: (s) => { s.setPreset("boosted"); setTimeout(() => s.refine(), 500); } },
   { cap: "Train once, query forever: the cost crossover vs the retrain-every-time PINN.", run: (s) => s.setPreset("classic") },
 ];
 

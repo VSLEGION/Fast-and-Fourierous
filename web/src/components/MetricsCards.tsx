@@ -16,7 +16,7 @@ function Row({ label, value, color }: { label: string; value: string; color?: st
 function trainCost(models: ReturnType<typeof useStore.getState>["models"], m: string): string {
   const key = m === "pinn" ? "pinn_classic" : m;
   const s = models[key]?.metrics?.train_seconds as number | undefined;
-  if (s == null) return "—";
+  if (s == null) return "–";
   return s >= 60 ? `${(s / 60).toFixed(0)} min` : `${s.toFixed(0)} s`;
 }
 
@@ -27,7 +27,7 @@ function trainCost(models: ReturnType<typeof useStore.getState>["models"], m: st
 function inferMs(models: ReturnType<typeof useStore.getState>["models"], m: string): string {
   const p50 = (models.fno?.metrics?.latency_256_ms as { p50?: number } | undefined)?.p50;
   if ((m === "fno" || m === "pino") && p50 != null) return `${p50.toFixed(1)} ms`;
-  return "—";
+  return "–";
 }
 
 const TITLE: Record<Group, string> = { accuracy: "Accuracy", physics: "Physics score", speed: "Speed · cost" };
@@ -51,7 +51,7 @@ export function MetricsCards({ group }: { group: Group }) {
 
   return (
     <div className="panel" style={{ padding: 12 }}>
-      <span className="microlabel">Metrics — {TITLE[group]}</span>
+      <span className="microlabel panel-head">Metrics · {TITLE[group]}</span>
       <div style={{ display: "grid", gridTemplateColumns: `repeat(${shown.length || 1}, 1fr)`, gap: 10, marginTop: 8 }}>
         {shown.map((m) => {
           const sc = metrics[m];

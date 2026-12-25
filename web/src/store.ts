@@ -32,6 +32,7 @@ const asset = (p: string) => `${import.meta.env.BASE_URL}${p}`;
 interface Pred {
   field: DecodedField;
   ms: number;
+  accel?: boolean; // computed on the GPU (WebGPU) vs the JS fallback
 }
 interface Truth {
   field: DecodedField;
@@ -117,7 +118,7 @@ export const useStore = create<Store>((set, get) => {
         set({ ood: { level: m.level, reasons: m.reasons } });
         break;
       case "prediction":
-        set({ predictions: { ...get().predictions, [m.model]: { field: decodeField(m.field), ms: m.ms } } });
+        set({ predictions: { ...get().predictions, [m.model]: { field: decodeField(m.field), ms: m.ms, accel: m.accel } } });
         break;
       case "pinn_status":
         set({ pinnStatus: m.status });

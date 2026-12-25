@@ -1,4 +1,4 @@
-// WebSocket / REST message types — mirror shocklab/server/schemas.py (keep in sync).
+// WebSocket / REST message types: mirror shocklab/server/schemas.py (keep in sync).
 
 export interface FieldPayload {
   b64: string;
@@ -27,7 +27,7 @@ export type TruthSource = "EXACT" | "SYMMETRY" | "ANALYTIC" | "HELD-OUT" | "SOLV
 export type OodLevel = "IN-DISTRIBUTION" | "NEAR" | "OUT-OF-DISTRIBUTION";
 
 export type ServerMsg =
-  | { type: "prediction"; id: string; model: string; field: FieldPayload; ms: number }
+  | { type: "prediction"; id: string; model: string; field: FieldPayload; ms: number; accel?: boolean }
   | { type: "truth"; id: string; source: TruthSource; field: FieldPayload; ms: number }
   | { type: "metrics"; id: string; per_model: Record<string, Scorecard> }
   | { type: "ood"; id: string; level: OodLevel; reasons: string[] }

@@ -31,10 +31,10 @@ export function exportFieldsPNG(sourceLabel: string): void {
   const muted = cssVar("--muted", "#6B6B66");
 
   g.fillStyle = ink;
-  g.font = "700 20px 'Space Grotesk', 'Inter', sans-serif";
+  g.font = "700 20px 'Geist', sans-serif";
   g.fillText("SHOCK LAB · space–time fields  u(x, t)", pad, 30);
   g.fillStyle = muted;
-  g.font = "500 11px 'JetBrains Mono', monospace";
+  g.font = "500 11px 'Geist Mono', monospace";
   g.fillText(sourceLabel, pad, 44);
 
   canvases.forEach((c, i) => {
@@ -44,7 +44,7 @@ export function exportFieldsPNG(sourceLabel: string): void {
     g.strokeStyle = cssVar("--hairline", "#ccc");
     g.strokeRect(x, header, cw, ch);
     g.fillStyle = ink;
-    g.font = "500 12px 'JetBrains Mono', monospace";
+    g.font = "500 12px 'Geist Mono', monospace";
     g.fillText(tag.toUpperCase(), x, header + ch + 18);
   });
 

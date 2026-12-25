@@ -24,7 +24,7 @@ export function ResolutionSweep() {
 
   return (
     <div className="panel" style={{ padding: 12 }}>
-      <span className="microlabel">Resolution sweep · error vs grid N (zero-shot)</span>
+      <span className="microlabel panel-head">Resolution sweep · error vs grid N (zero-shot)</span>
       <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block", marginTop: 6 }}>
         {[1e-3, 1e-2, 1e-1].map((v) => (
           <g key={v}>

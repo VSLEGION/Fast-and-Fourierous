@@ -50,7 +50,7 @@ export function Spectrum() {
     return out;
   }, [truth, predictions, compareMode, compareSel, i]);
 
-  if (!truth) return <div className="panel" style={{ padding: 12 }}><span className="microlabel">05 — Spectrum</span></div>;
+  if (!truth) return <div className="panel" style={{ padding: 12 }}><span className="microlabel panel-head">05 · Spectrum</span></div>;
 
   const K = specs[0].mag.length;
   const sx = scaleLog([1, K], [PAD.l, W - PAD.r]).clamp(true);
@@ -63,7 +63,7 @@ export function Spectrum() {
 
   return (
     <div className="panel" style={{ padding: 12 }}>
-      <span className="microlabel">05 — Spectrum |û_k| (log–log) at t*</span>
+      <span className="microlabel panel-head">05 · Spectrum |û_k| (log–log) at t*</span>
       <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block", marginTop: 6 }}>
         <rect x={sx(FNO_KMAX)} y={PAD.t} width={W - PAD.r - sx(FNO_KMAX)} height={H - PAD.b - PAD.t} fill="var(--c-fno)" opacity={0.08} />
         <text x={sx(FNO_KMAX) + 3} y={PAD.t + 10} className="microlabel" fill="var(--c-fno)">FNO k_max=32</text>
