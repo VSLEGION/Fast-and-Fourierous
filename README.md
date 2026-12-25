@@ -131,7 +131,7 @@ If you find this useful, you can cite it as:
 
 ```bibtex
 @software{shocklab2026,
-  author = {VSLEGION},
+  author = {Vaishanth Srinivasan (VSLEGION)},
   title  = {Shock Lab: Burgers' shocks from a PINN to an FNO to a PINO},
   year   = {2026},
   url    = {https://github.com/VSLEGION/Fast-and-Fourierous},
