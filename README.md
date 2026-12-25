@@ -2,11 +2,10 @@
 
 ### Burgers' shocks, from a PINN to an FNO to a PINO
 
-**[▶ Live demo](https://vslegion.github.io/Fast-and-Fourierous/)** &nbsp;·&nbsp; runs fully in the browser (WebGPU-accelerated), no install required.
+**Try it: (https://vslegion.github.io/Fast-and-Fourierous/)** &nbsp;·&nbsp; runs fully in the browser (WebGPU-accelerated), no install required.
 
-An interactive, presentation-grade study of three neural approaches to the **same**
-PDE, viscous Burgers' equation on a periodic domain. You pick or draw an initial
-condition whose true answer is known; a Physics-Informed Neural Network (PINN), a
+An interactive study of three neural approaches to the viscous Burgers' equation on a periodic domain. 
+Pick or draw an initial condition whose true answer is known; a Physics-Informed Neural Network (PINN), a
 Fourier Neural Operator (FNO) and a Physics-Informed Neural Operator (PINO) each
 predict in real time, and the interface makes their differences explicit: accuracy
 at the shock, physics consistency, speed, resolution invariance, and
@@ -16,10 +15,10 @@ out-of-distribution behaviour.
 
 $$u_t + u\,u_x = \nu\,u_{xx}, \qquad x \in [-1, 1)\ \text{periodic}, \quad t \in [0, 1], \quad \nu = \tfrac{0.01}{\pi}$$
 
-| Model | What it does | The point |
+| Model | Function | The point |
 |---|---|---|
-| **PINN** | learns *one* solution from the physics alone (no data) | sharp at the shock, but slow and single-use |
-| **FNO**  | learns the *solution operator*: any IC → full evolution in ~ms | fast, resolution-invariant, needs data |
+| **PINN** | learns a single solution from the physics alone (no data) | sharp at the shock, but slow and single-use |
+| **FNO**  | learns a *solution operator*: any IC -> full evolution in ms | fast, resolution-invariant, data required|
 | **PINO** | an FNO also trained on the PINN's physics loss | lower physics residual; refine-able on new inputs |
 
 ---
@@ -31,16 +30,15 @@ $$u_t + u\,u_x = \nu\,u_{xx}, \qquad x \in [-1, 1)\ \text{periodic}, \quad t \in
 - **Python** 3.11+ (tested on 3.13)
 - **PyTorch** with CUDA, installed for your driver (the `cu128` wheel; see `scripts/setup.ps1` and [pytorch.org/get-started](https://pytorch.org/get-started/locally/))
 - **Node** 20+ (for the frontend)
-- Tested on Windows 11 + NVIDIA **RTX 5070 Ti** (`torch 2.11.0+cu128`). A GPU is recommended for training; the live demo needs only a WebGPU browser.
+- Tested on Windows 11 + NVIDIA **RTX 5070 Ti** (`torch 2.11.0+cu128`). A GPU is recommended for training; the live demo needs a WebGPU browser only.
 
 ### Installation
 
 ```powershell
-# 1. clone
-git clone https://github.com/VSLEGION/Fast-and-Fourierous.git
-cd Fast-and-Fourierous
 
-# 2. one-shot setup: venv + Python deps + PyTorch (cu128) + npm install
+git clone https://github.com/VSLEGION/Fast-and-Fourierous.git
+
+# one-shot setup: venv + Python deps + PyTorch (cu128) + npm install
 .\scripts\setup.ps1
 ```
 
@@ -99,7 +97,7 @@ none is hand-typed. Measured on an RTX 5070 Ti (`torch 2.11.0+cu128`):
 ## Running the demo
 
 ```powershell
-.\scripts\run_demo.ps1      # build frontend + serve the full app at http://localhost:8000
+.\scripts\run_demo.ps1      # build frontend and serve the full app at http://localhost:8000
 ```
 
 `run_demo.ps1` builds the frontend into `web/dist` and starts the FastAPI server,
@@ -108,36 +106,15 @@ CDN fonts or scripts at runtime). For development with hot reload: run
 `python -m shocklab.server`, and in another shell `cd web; npm run dev` (proxies to
 `:8000`).
 
-Open the app, press **Present ▸**, and step the story with **← / →**:
-
-1. **Classic shock** `u₀ = −sin(πx)`: all three models vs the exact answer.
-2. **PINN**: learned one solution from physics; razor-sharp at the shock.
-3. **FNO**: maps any IC to the full field in ~3 ms.
-4. **Draw / Gaussian pulse**: a new IC, solved instantly.
-5. **Shift**: the FNO is *exactly* translation-equivariant.
-6. **Boost** (nonzero mean): out of distribution; the operator struggles.
-7. **Refine with physics**: no data, just the PDE residual; the shock snaps into place.
+1. **Classic shock (Default IC)** `u₀ = −sin(πx)`: all three models vs the exact answer.
+2. **PINN**: learned one solution from physics
+3. **FNO**: maps any IC to the full field in 3 ms.
+4. **Draw / Gaussian pulse**: a new IC, instant solves
+5. **Shift**: the FNO is translation-equivariant.
+6. **Boost** (nonzero mean): out of distribution, hence the operator struggles.
+7. **Refine with physics**: no data, only a PDE residual
 8. **Cost**: train once, query forever vs retrain-every-time.
 
-**Shortcuts:** `1–9` presets · `Space` play/pause · `R` refine · `T` train PINN ·
-`D` theme · `E` export PNG · `←/→` story · `Esc` exit.
-
-## Repository layout
-
-```
-shocklab/
-  physics/   solver (ETDRK4), exact (Cole–Hopf), ic (GRF + presets), invariants
-  data/      generate (CLI), datasets (splits)
-  models/    pinn, fno (SpectralConv2d / FNO2d), physics_loss, layers
-  train/     pinn, fno, pino (+ refine), common (seeds / ckpt / timers)
-  eval/      metrics, benchmark (latency), ood
-  server/    app (FastAPI), ws (protocol), registry, truth_cache, presets, scoring, schemas
-web/         Vite + React + TypeScript + WebGL2 / WebGPU frontend
-configs/     pinn_classic, pinn_fast, fno, pino
-tests/       test_physics, test_models, test_metrics, test_api, test_smoke
-01..04_*.ipynb   step-by-step notebooks (import shocklab)
-assets/      figures
-```
 
 ## Development
 
@@ -174,6 +151,3 @@ If you find this useful, you can cite it as:
 Released under the [Apache License 2.0](LICENSE).
 
 ---
-
-*The visual style is inspired by PhysicsX's published design language; it uses none
-of their name, logo, fonts, or images.*
